@@ -6,29 +6,27 @@
 <title>Mintafal – Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<style>
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:16px 0;position:sticky;top:0;z-index:5;background:var(--bg)}
-.tabs .chip{white-space:nowrap}
-.rows{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
-.rc{padding:18px;display:grid;gap:10px}
-.rc small{color:var(--mute);display:block;font-size:13px}
-.rc label.ck{display:flex;gap:8px;align-items:center}
-.rc input[type=checkbox]{width:auto}
-.stats{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-.stat{padding:22px}.stat b{font:700 40px var(--h);display:block}
-.bar2{display:flex;gap:8px;flex-wrap:wrap}
-.btn.d{background:var(--err);color:#fff}
-</style>
+<link rel="stylesheet" href="admin.css">
 </head>
 <body>
-<div class="w">
-<h1 style="font-size:34px;margin:28px 0 0;max-width:none">Admin</h1>
-<div id="gate" class="glass form" style="margin-top:20px;display:none">
-<input id="ge" type="email" placeholder="E-mail"><input id="gp" type="password" placeholder="Jelszó">
-<button class="btn full" id="gb">Belépés</button><div class="msg full err" id="gm"></div></div>
-<div id="app" hidden><div class="tabs" id="tabs"></div><div id="view"></div></div>
+<div id="pre"><div class="grid"></div><div class="bar"><i></i></div><span id="pst">Kapcsolódás a Supabase-hez…</span></div>
+<div id="gate" class="gate" hidden><div class="glass gc">
+<h1>Mintafal admin</h1>
+<div class="chips"><button class="chip" data-gm="in" aria-pressed="true">Bejelentkezés</button><button class="chip" data-gm="up" aria-pressed="false">Új fiók</button></div>
+<input id="ge" type="email" placeholder="E-mail" autocomplete="email">
+<div class="pw"><input id="gp" type="password" placeholder="Jelszó" autocomplete="current-password"><button type="button" id="gt" class="chip">Mutat</button></div>
+<button class="btn" id="gb">Belépés</button><div class="msg err" id="gm"></div>
+<div class="glass nopriv" id="np" hidden><p>Nincs admin jogosultságod.</p><button class="btn g" id="gout">Kijelentkezés</button></div>
+<div class="glass nopriv" id="cfg" hidden><p>Állítsd be a Supabase kulcsokat a <b>supabase-config.js</b> fájlban.</p></div>
+</div></div>
+  
+<div id="app" class="app" hidden>
+<aside id="side"></aside>
+<div class="main"><header class="top"><b id="ttl"></b><button class="btn g" id="out">Kilépés</button></header><div id="view"></div></div>
+<nav id="bnav"></nav>
 </div>
 <div class="note glass" id="note"></div>
+<dialog id="cd"><p id="ct"></p><div class="row"><button class="btn d" id="cy">Igen</button><button class="btn g" id="cn">Mégse</button></div></dialog>
 <script type="module" src="admin.js"></script>
 </body>
 </html>
