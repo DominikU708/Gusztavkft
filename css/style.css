@@ -56,3 +56,4 @@ footer{text-align:center;color:var(--mu);padding:3rem 1rem 5rem;font-size:.9rem;
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ac);color:#06110e;padding:.7rem 1.3rem;border-radius:99px;font-weight:600;z-index:99}.toast.bad{background:var(--ac2);color:#fff}
 .chatbox{display:flex;flex-direction:column;gap:.5rem}
 @media(max-width:860px){#adminRoot .adm.lay{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--ln);padding:.7rem}.side h3,.side .sp,.side small{display:none}.side button{white-space:nowrap}.two{grid-template-columns:1fr}.item{flex-wrap:wrap}}
+#chatBtn.ping::after{content:"";position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:var(--ac2);border:2px solid var(--bg)}
