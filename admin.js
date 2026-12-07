@@ -1,56 +1,44 @@
-import {sb,ready} from './db.js';
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ST=[['new','Új'],['in_progress','Folyamatban'],['done','Kész'],['rejected','Elutasítva']];
-const T={
-quotes:{t:'quote_requests',l:'Ajánlatkérések',nw:0,ord:'created_at',f:[['name','Név','ro'],['email','E-mail','ro'],['phone','Telefon','ro'],['city','Település','ro'],['room','Helyiség','ro'],['coupon_code','Kupon','ro'],['message','Üzenet','ro'],['status','Státusz','sel',ST],['admin_note','Belső jegyzet','area']]},
-refs:{t:'references',l:'Referenciák',ord:'created_at',f:[['title','Cím'],['category','Kategória','sel',[['geo','Geometrikus'],['decor','Dekor / Struktúra'],['kids','Gyerekszoba']]],['description','Leírás','area'],['technique','Technika'],['est_time','Becsült idő'],['before_url','Előtte kép URL'],['after_url','Utána kép URL'],['featured','Kiemelt','ck']]},
-coupons:{t:'coupons',l:'Kuponok',ord:'code',f:[['code','Kód'],['type','Típus','sel',[['percent','%'],['fixed','Ft']]],['value','Érték','number'],['valid_until','Érvényes eddig','date'],['usage_limit','Limit','number'],['active','Aktív','ck']]},
-faqs:{t:'faqs',l:'GYIK',ord:'position',asc:1,f:[['question','Kérdés'],['answer','Válasz','area'],['position','Sorrend','number']]}};
-const CO=[['name','Cégnév'],['seat','Székhely'],['tax','Adószám'],['reg','Nyilvántartási szám'],['teaor','TEÁOR'],['warranty','Garancia'],['email','E-mail'],['phone','Telefon']];
-const note=t=>{const n=$('#note');n.textContent=t;n.classList.add('on');setTimeout(()=>n.classList.remove('on'),3000)};
-const fld=(f,v)=>{const [k,l,t,o]=f;const a=`data-k="${k}" data-t="${t||'text'}"`;
- if(t==='ro')return `<div><small>${l}</small>${esc(v)||'–'}</div>`;
- if(t==='ck')return `<label class="ck"><input type="checkbox" ${a} ${v?'checked':''}> ${l}</label>`;
- if(t==='sel')return `<div><small>${l}</small><select ${a}>${o.map(x=>`<option value="${x[0]}" ${x[0]===v?'selected':''}>${x[1]}</option>`).join('')}</select></div>`;
- if(t==='area')return `<div><small>${l}</small><textarea rows="3" ${a}>${esc(v)}</textarea></div>`;
- return `<div><small>${l}</small><input type="${t||'text'}" ${a} value="${esc(v)}"></div>`};
-const collect=el=>{const o={};el.querySelectorAll('[data-k]').forEach(i=>{let v=i.type==='checkbox'?i.checked:i.value;if(i.dataset.t==='number')v=v===''?null:Number(v);else if(v==='')v=null;o[i.dataset.k]=v});return o};
-const run=async(p,msg)=>{const {error}=await p;if(error)note('Hiba: '+error.message);else if(msg)note(msg);return !error};
-
-async function dash(){
- const c=(t,q)=>{let r=sb.from(t).select('*',{count:'exact',head:true});return (q?q(r):r).then(x=>x.count??0)};
- const [a,b,d,e]=await Promise.all([c('quote_requests'),c('quote_requests',r=>r.eq('status','new')),c('coupons',r=>r.eq('active',true)),c('references')]);
- const s=[[a,'Összes ajánlatkérés'],[b,'Új megkeresés'],[d,'Aktív kupon'],[e,'Referencia']];
- $('#view').innerHTML=`<div class="stats">${s.map(x=>`<div class="glass stat"><b>${x[0]}</b>${x[1]}</div>`).join('')}</div>`;
-}
-async function company(){
- const {data}=await sb.from('site_settings').select('value').eq('key','company').maybeSingle();const v=data?.value||{};
- $('#view').innerHTML=`<div class="glass rc" id="co">${CO.map(f=>fld(f,v[f[0]])).join('')}<button class="btn" id="cs">Mentés</button></div>`;
- $('#cs').onclick=()=>run(sb.from('site_settings').upsert({key:'company',value:collect($('#co'))}),'Mentve');
-}
-async function list(k){
- const c=T[k];const {data,error}=await sb.from(c.t).select('*').order(c.ord,{ascending:!!c.asc});
- if(error){note('Hiba: '+error.message);return}
- const add=c.nw===0?'':`<details class="glass rc" style="margin-bottom:14px"><summary>+ Új hozzáadása</summary><div id="new" class="rc">${c.f.map(f=>fld(f,f[2]==='ck'?true:'')).join('')}<button class="btn" data-a="add">Hozzáadás</button></div></details>`;
- $('#view').innerHTML=add+`<div class="rows">${data.map(r=>`<div class="glass rc" data-id="${r.id}">${c.f.map(f=>fld(f,r[f[0]])).join('')}<div class="bar2"><button class="btn" data-a="save">Mentés</button><button class="btn d" data-a="del">Törlés</button></div></div>`).join('')||'<p>Nincs adat.</p>'}</div>`;
- $('#view').onclick=async e=>{const a=e.target.dataset.a;if(!a)return;
-  if(a==='add'){if(await run(sb.from(c.t).insert(collect($('#new'))),'Hozzáadva'))list(k)}
-  else{const card=e.target.closest('[data-id]');
-   if(a==='save')run(sb.from(c.t).update(collect(card)).eq('id',card.dataset.id),'Mentve');
-   if(a==='del'&&confirm('Biztosan törlöd?')&&await run(sb.from(c.t).delete().eq('id',card.dataset.id),'Törölve'))list(k)}}
-}
-const tabs=[['dash','Áttekintés',dash],...Object.keys(T).map(k=>[k,T[k].l,()=>list(k)]),['co','Cégadatok',company]];
-function show(id){$('#tabs').innerHTML=tabs.map(t=>`<button class="chip" data-t="${t[0]}" aria-pressed="${t[0]===id}">${t[1]}</button>`).join('');tabs.find(t=>t[0]===id)[2]()}
-$('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t)show(t)};
-
-async function start(){
- if(!ready){note('Supabase nincs beállítva.');return}
- const {data:{session}}=await sb.auth.getSession();
- if(!session){$('#gate').style.display='grid';return}
- const {data:p}=await sb.from('profiles').select('role').eq('id',session.user.id).maybeSingle();
- if(p?.role!=='admin'){$('#gate').style.display='grid';$('#gm').textContent='Ehhez a fiókhoz nincs admin jogosultság.';return}
- $('#gate').style.display='none';$('#app').hidden=false;show('dash');
-}
-$('#gb').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('#ge').value,password:$('#gp').value});if(error)$('#gm').textContent=error.message;else start()};
-start();
+import{sb,esc,$,upload}from'./db.js';
+import{THEMES}from'./config.js';
+import{applyTheme}from'./theme.js';
+const SECS={
+refs:{l:'Referenciák',t:'references',p:'content',f:[['title','Cím'],['description','Leírás','area'],['before_url','Előtte kép','file'],['after_url','Utána kép','file']]},
+vids:{l:'Videók',t:'videos',p:'content',f:[['title','Cím'],['description','Leírás','area'],['url','Videó','file']]},
+done:{l:'Elkészült projektek',t:'completed_projects',p:'content',f:[['room','Helyiség'],['pattern','Minta'],['description','Leírás','area'],['image_url','Kép','file']]},
+price:{l:'Ártábla',t:'pricing_items',p:'content',f:[['name','Csomag'],['price_text','Ár (szöveg)'],['description','Leírás','area'],['highlight','Kiemelt','check'],['sort','Sorrend','num']]},
+promo:{l:'Akciók',t:'promotions',p:'promotions',f:[['title','Cím'],['description','Leírás','area'],['active','Aktív','check']]}};
+const PERMS={content:'Tartalom',promotions:'Akciók',themes:'Témák',tickets:'Ticketek',inquiries:'Ajánlatkérések',users:'Felhasználók'};
+let me,can;
+const field=([n,l,t],v)=>t==='area'?`<label>${l}<textarea name="${n}" rows="3">${esc(v)}</textarea></label>`:t==='file'?`<label>${l}<input type="file" name="${n}"></label>`:t==='check'?`<label><input type="checkbox" name="${n}" ${v?'checked':''} style="width:auto"> ${l}</label>`:`<label>${l}<input name="${n}" ${t==='num'?'type="number"':''} value="${esc(v)}"></label>`;
+async function formData(form,fields){const o={};for(const[n,,t]of fields){const el=form.elements[n];if(t==='file'){if(el.files[0])o[n]=await upload(el.files[0])}else if(t==='check')o[n]=el.checked;else if(t==='num')o[n]=+el.value||0;else o[n]=el.value}return o}
+async function crud(k,box){const s=SECS[k],{data=[]}=await sb.from(s.t).select('*').order('id',{ascending:false});
+box.innerHTML=`<form class="form card">${s.f.map(f=>field(f,'')).join('')}<button class="btn">Mentés</button></form><div class="tbl"><table>${data.map(r=>`<tr><td>${esc(r[s.f[0][0]])}</td>${s.t==='promotions'?`<td><button class="btn sm" data-t="${r.id}">${r.active?'Kikapcs':'Bekapcs'}</button></td>`:''}<td><button class="btn sm red" data-d="${r.id}">Törlés</button></td></tr>`).join('')}</table></div>`;
+box.querySelector('form').onsubmit=async e=>{e.preventDefault();const{error}=await sb.from(s.t).insert(await formData(e.target,s.f));error?alert(error.message):crud(k,box)};
+box.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d&&confirm('Biztosan törlöd?'))await sb.from(s.t).delete().eq('id',b.dataset.d);if(b.dataset.t)await sb.from(s.t).update({active:b.textContent==='Bekapcs'}).eq('id',b.dataset.t);crud(k,box)}}
+async function settings(box,key,fields){const{data}=await sb.from('site_settings').select('value').eq('key',key).maybeSingle(),v=data?.value||{};
+box.innerHTML=`<form class="form card">${fields.map(f=>field(f,v[f[0]])).join('')}<button class="btn">Mentés</button></form>`;
+box.querySelector('form').onsubmit=async e=>{e.preventDefault();const o=await formData(e.target,fields);const{error}=await sb.from('site_settings').upsert({key,value:o});alert(error?error.message:'Mentve')}}
+function themes(box){box.innerHTML=`<div class="thm">${Object.entries(THEMES).map(([k,[n,i]])=>`<button class="btn ghost" data-k="${k}">${i} ${n}</button>`).join('')}</div>`;
+box.onclick=async e=>{const k=e.target.dataset.k;if(!k)return;const{error}=await sb.from('site_settings').upsert({key:'theme',value:{name:k}});error?alert(error.message):applyTheme(k)}}
+async function inquiries(box){const{data=[]}=await sb.from('inquiries_and_orders').select('*').order('id',{ascending:false});
+box.innerHTML=`<div class="tbl"><table>${data.map(r=>`<tr><td>${r.kind==='order'?'Rendelés':'Kérdés'}<br><small>${new Date(r.created_at).toLocaleDateString('hu')}</small></td><td><b>${esc(r.name)}</b><br>${esc(r.contact)}<br>${esc(r.location)} ${esc(r.package)}<br>${esc(r.message)}</td><td><select data-s="${r.id}">${['new','in_progress','done'].map(s=>`<option ${s===r.status?'selected':''}>${s}</option>`)}</select></td></tr>`).join('')}</table></div>`;
+box.onchange=e=>e.target.dataset.s&&sb.from('inquiries_and_orders').update({status:e.target.value}).eq('id',e.target.dataset.s)}
+async function tickets(box,id){if(id){const{data=[]}=await sb.from('ticket_messages').select('*').eq('ticket_id',id).order('id');
+box.innerHTML=`<button class="btn ghost sm" id="bk">← Vissza</button><div class="card">${data.map(m=>`<div class="m ${m.sender==='staff'?'v':''}"><small>${m.sender}</small><br>${esc(m.body)}</div>`).join('')}<form class="form"><textarea name="b" rows="3" required></textarea><button class="btn">Válasz</button></form></div>`;
+$('#bk',box).onclick=()=>tickets(box);box.querySelector('form').onsubmit=async e=>{e.preventDefault();await sb.from('ticket_messages').insert({ticket_id:id,sender:'staff',body:e.target.b.value});await sb.from('tickets').update({status:'answered'}).eq('id',id);tickets(box,id)};return}
+const{data=[]}=await sb.from('tickets').select('*').order('id',{ascending:false});
+box.innerHTML=`<div class="tbl"><table>${data.map(t=>`<tr><td><b>${esc(t.name)}</b><br>${esc(t.contact)}</td><td>${esc(t.subject)}</td><td>${t.status}</td><td><button class="btn sm" data-o="${t.id}">Megnyit</button></td></tr>`).join('')}</table></div>`;
+box.onclick=e=>e.target.dataset.o&&tickets(box,e.target.dataset.o)}
+async function users(box){const[{data:u=[]},{data:p=[]}]=await Promise.all([sb.from('profiles').select('*'),sb.from('permissions').select('*')]);
+box.innerHTML=`<p class="note">Az új munkatárs először regisztrál, utána itt állítod be a jogait.</p><div class="tbl"><table>${u.map(x=>`<tr><td>${esc(x.email)}<br><select data-r="${x.id}">${['owner','admin','staff'].map(r=>`<option ${r===x.role?'selected':''}>${r}</option>`)}</select></td><td>${Object.entries(PERMS).map(([k,n])=>`<label><input type="checkbox" style="width:auto" data-u="${x.id}" data-p="${k}" ${p.some(q=>q.user_id===x.id&&q.permission===k)?'checked':''}> ${n}</label>`).join('<br>')}</td></tr>`).join('')}</table></div>`;
+box.onchange=async e=>{const d=e.target.dataset;if(d.r)await sb.from('profiles').update({role:e.target.value}).eq('id',d.r);if(d.p)await(e.target.checked?sb.from('permissions').insert({user_id:d.u,permission:d.p}):sb.from('permissions').delete().eq('user_id',d.u).eq('permission',d.p))}}
+const BIZ=[['name','Név'],['seat','Székhely'],['tax','Adószám'],['reg','Nyilvántartási / cégjegyzékszám'],['activity','Tevékenységi kör'],['phone','Telefon'],['email','E-mail'],['links','Garancia / tájékoztató linkek']];
+const TABS={...Object.fromEntries(Object.entries(SECS).map(([k,s])=>[k,[s.l,s.p,b=>crud(k,b)]])),
+hours:['Nyitvatartás','content',b=>settings(b,'hours',[['text','Nyitvatartás','area']])],biz:['Hivatalos adatok','content',b=>settings(b,'business',BIZ)],
+theme:['Ünnepi téma','themes',themes],inq:['Ajánlatkérések','inquiries',inquiries],tick:['Ticketek','tickets',tickets],users:['Felhasználók','users',users]};
+export async function openAdmin(profile,perms,root){me=profile;can=p=>['owner','admin'].includes(me.role)||perms.includes(p);
+const tabs=Object.entries(TABS).filter(([,t])=>can(t[1]));root.hidden=false;
+root.innerHTML=`<div class="adm"><div class="row" style="justify-content:space-between"><h2>Admin – ${esc(me.full_name||me.email)}</h2><div class="row"><button class="btn ghost sm" id="home">Weboldal</button><button class="btn red sm" id="out">Kilépés</button></div></div><div class="tabs">${tabs.map(([k,t])=>`<button class="btn ghost sm" data-k="${k}">${t[0]}</button>`).join('')}</div><div id="pane"></div></div>`;
+const show=k=>TABS[k][2]($('#pane'));root.querySelector('.tabs').onclick=e=>e.target.dataset.k&&show(e.target.dataset.k);
+$('#home').onclick=()=>{root.hidden=true;location.hash='top';location.reload()};$('#out').onclick=async()=>{await sb.auth.signOut();location.hash='top';location.reload()};
+if(tabs[0])show(tabs[0][0])}

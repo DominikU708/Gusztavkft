@@ -1,57 +1,29 @@
-<!DOCTYPE html>
-<html lang="hu">
+<!doctype html>
+<html lang="hu" data-theme="default">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mintafal – falfestés Meta Quest 3 mixed reality segítséggel</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guszti – VR falfestés Meta Quest 3-mal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div id="pre"><div class="grid"></div><div class="bar"><i></i></div><span>Fal felmérése…</span></div>
-<nav class="glass">
-<span class="logo">Mintafal</span><span class="badge" id="promoBadge"></span>
-<div class="links" id="links"><a href="#elotte">Előtte/Utána</a><a href="#referenciak">Referenciák</a><a href="#munkafolyamat">Munkafolyamat</a><a href="#ajanlat">Ajánlat</a><button class="btn g" id="authBtn">Belépés</button></div>
-<button class="btn g" id="burger" aria-label="Menü">☰</button>
-</nav>
-<main class="w">
-<div class="hero"><h1>A minta már a falon van.</h1><p class="lead">Előbb élőben, Meta Quest 3-mal a saját faladon látod a mintát, utána valósághűen megfestjük.</p>
-<div class="row"><a class="btn" href="#referenciak">Referenciák megtekintése</a><a class="btn g" href="#ajanlat">Árajánlat kérése</a></div></div>
-
-<section id="elotte"><h2>Előtte / Utána</h2><p class="sub">Húzd a csúszkát: bal oldalon a Quest 3 vetítés, jobb oldalon a kész fal.</p>
-<div class="cmp" id="cmp">
-<svg viewBox="0 0 600 340" aria-hidden="true"><rect width="600" height="340" fill="#E6E5E1"/><g id="done"></g><rect y="300" width="600" height="40" fill="#0000001A"/></svg>
-<div class="top"><svg viewBox="0 0 600 340" aria-hidden="true"><rect width="600" height="340" fill="#E6E5E1"/><g id="guide" fill="none" stroke="#0891B2" stroke-width="3" stroke-dasharray="8 6"></g><rect y="300" width="600" height="40" fill="#0000001A"/></svg><span class="tag" style="left:12px">Quest 3 nézet</span></div>
-<span class="tag" style="right:12px">Kész fal</span><div class="hd" id="hd"></div>
-<input type="range" min="0" max="100" value="50" id="rng" aria-label="Előtte és utána összehasonlítás">
-</div></section>
-
-<section id="referenciak"><h2>Referenciák</h2><p class="sub">Válassz mintát, és egy kattintással átemeljük az ajánlatkérésbe.</p>
-<div class="chips" id="chips"></div><div class="cards" id="cards"></div></section>
-
-<section id="munkafolyamat"><h2>Így dolgozunk Quest 3-mal</h2><p class="sub"></p>
-<ol class="steps"><li class="glass"><b>Felmérés és illesztés</b><p>A headset megtérképezi a falat, a mintát ráillesztjük.</p></li><li class="glass"><b>Jóváhagyás</b><p>Arányok és színek élőben, még festés előtt.</p></li><li class="glass"><b>Kivitelezés</b><p>A vonalat követve festünk, tiszta élekkel.</p></li><li class="glass"><b>Átadás</b><p>Közös átnézés, takarítás.</p></li></ol>
-<h2 style="font-size:30px">Gyakori kérdések</h2><div id="faq"></div></section>
-
-<section id="akciok" hidden><h2>Aktív akciók</h2><div id="promos"></div></section>
-
-<section id="ajanlat"><h2>Árajánlat kérése</h2><p class="sub">Küldj néhány adatot, egy napon belül jelentkezünk.</p>
-<form class="form glass" id="qf">
-<input name="name" placeholder="Név" required><input name="email" type="email" placeholder="E-mail" required>
-<input name="phone" type="tel" placeholder="Telefonszám"><input name="city" placeholder="Település">
-<input class="full" name="room" placeholder="Fal mérete / helyiség leírása">
-<select class="full" name="reference_id" id="qref"><option value="">Referencia minta (nem kötelező)</option></select>
-<div class="cp"><input name="coupon_code" id="cc" placeholder="Kuponkód"><button type="button" class="btn g" id="cb">Ellenőriz</button></div><div class="msg" id="cm"></div>
-<textarea class="full" name="message" rows="4" placeholder="Üzenet, pl. színmódosítás"></textarea>
-<button class="btn full" type="submit">Ajánlatkérés küldése</button><div class="msg full" id="qm"></div>
-</form>
-<div id="mine" style="margin-top:20px"></div></section>
+<div id="loader"><div class="roller"></div></div>
+<header class="nav"><a href="#top" class="brand">Guszti <span id="badge"></span></a>
+<button id="burger" aria-label="Menü">☰</button>
+<nav id="menu"><a href="#top">Kezdőlap</a><a href="#refs">Referenciák &amp; Videók</a><a href="#done">Elkészült projektek</a><a id="navPromo" href="#promos" hidden>Akciók</a><a href="#prices">Ártábla</a><a href="#contact">Kapcsolat</a><a href="#admin" id="navAuth">Bejelentkezés / Admin</a></nav></header>
+<main id="top">
+<section class="hero"><h1>A minta előbb a falra kerül a VR-ben, aztán a valóságban.</h1><p>Meta Quest 3 mixed reality szemüveggel illesztjük a mintát a falra, majd pontosan ugyanazt festjük ki a valós térben.</p><div class="row"><a class="btn" href="#refs">Referenciák</a><a class="btn ghost" href="#contact">Ajánlatot kérek</a></div></section>
+<section id="promos" hidden><h2>Akciók</h2><div id="promoList" class="grid"></div></section>
+<section id="refs"><h2>Referenciák – előtte / utána</h2><div id="refList" class="grid"></div><h2>Készülési videók</h2><div id="vidList" class="grid"></div></section>
+<section id="done"><h2>Elkészült projektek</h2><div id="doneList" class="grid"></div></section>
+<section id="prices"><h2>Ártábla</h2><div id="priceList" class="grid"></div><p class="note">Tájékoztató árak. A pontos ár a falfelülettől, a mintától, a festéktől, a mérettől és az előkészítéstől függ.</p></section>
+<section id="contact"><h2>Kapcsolat és rendelés</h2><div class="split"><form id="inqForm" class="card"><select name="kind"><option value="inquiry">Kérdésem van</option><option value="order">Megrendelem / ajánlatot kérek</option></select><input name="name" placeholder="Név" required><input name="contact" placeholder="Telefon vagy e-mail" required><input name="location" placeholder="Helyszín, falak"><select name="package" id="pkgSel"><option value="">Csomag / minta (opcionális)</option></select><textarea name="message" rows="4" placeholder="Üzenet" required></textarea><button class="btn">Küldés</button><p id="inqMsg" class="note"></p></form><div class="card"><h3>Nyitvatartás</h3><p id="hours" class="pre"></p></div></div></section>
+<section id="legal"><h2>Hivatalos adatok</h2><dl id="legalList" class="card legal"></dl></section>
 </main>
-<footer><div class="w"><b>Vállalkozói adatok és hitelesség</b><dl id="co"></dl><small>ÁSZF és adatkezelési tájékoztató kérésre elérhető.</small></div></footer>
-
-<dialog id="dlg"><div id="dbody"></div><div class="row" style="margin-top:16px"><button class="btn" id="dsend">Minta küldése ajánlatkéréshez</button><button class="btn g" id="dclose">Bezár</button></div></dialog>
-<dialog id="adlg"><h2 style="font-size:26px">Belépés / Regisztráció</h2><form id="af" style="display:grid;gap:10px"><input name="name" placeholder="Név (regisztrációhoz)"><input name="email" type="email" placeholder="E-mail" required><input name="password" type="password" minlength="6" placeholder="Jelszó" required><div class="row"><button class="btn" data-m="in" type="submit">Belépés</button><button class="btn g" data-m="up" type="submit">Regisztráció</button><button class="btn g" type="button" id="aclose">Mégse</button></div><div class="msg" id="am"></div></form></dialog>
-<div class="note glass" id="note"></div>
-<script type="module" src="main.js"></script>
-</body>
-</html>
+<footer id="foot"></footer>
+<button id="chatBtn" aria-label="Asszisztens">💬</button>
+<div id="chat" hidden><div class="chead">Asszisztens <button id="chatX">×</button></div><div id="chatLog"></div><form id="chatForm"><input id="chatIn" placeholder="Írd le a kérdésed…" autocomplete="off"><button class="btn">→</button></form></div>
+<div id="adminRoot" hidden></div>
+<script type="module" src="js/main.js"></script>
+</body></html>
