@@ -59,3 +59,5 @@ footer{text-align:center;color:var(--mu);padding:3rem 1rem 5rem;font-size:.9rem;
 #chatBtn.ping::after{content:"";position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:var(--ac2);border:2px solid var(--bg)}
 #doneList img{cursor:zoom-in}.lb{position:fixed;inset:0;background:#000d;display:grid;place-items:center;z-index:90;cursor:zoom-out}.lb img{max-width:94vw;max-height:90vh;border-radius:14px}
 .bdg{margin-left:.5rem;background:var(--ac2);color:#fff;border-radius:99px;padding:0 .5rem;font-size:.75rem;font-style:normal}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}

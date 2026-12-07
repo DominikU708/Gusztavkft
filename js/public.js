@@ -18,4 +18,5 @@ const b=st.business||{},L=[['Név',b.name],['Székhely',b.seat],['Adószám',b.t
 $('#legalList').innerHTML=L.filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')||'<dd class="note">Az adatok hamarosan megjelennek.</dd>';
 $('#foot').innerHTML=`© ${new Date().getFullYear()} ${esc(b.name||'Guszti')} · ${esc(b.tax?'Adószám: '+b.tax:'')} · <a href="#legal">Hivatalos adatok</a>`;
 }
-export function initForm(){$('#inqForm').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const{error}=await sb.from('inquiries_and_orders').insert(d);$('#inqMsg').textContent=error?'Nem sikerült elküldeni, kérjük próbáld újra.':'Köszönjük, hamarosan jelentkezünk!';if(!error)e.target.reset()}}
+export function initForm(){$('#inqForm').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('.btn'),d=Object.fromEntries(new FormData(f)),bot=d.website;delete d.website;b.disabled=true;b.textContent='Küldés…';
+const{error}=bot?{}:await sb.from('inquiries_and_orders').insert(d);b.disabled=false;b.textContent='Küldés';$('#inqMsg').textContent=error?'Nem sikerült elküldeni, kérjük próbáld újra.':'Köszönjük, hamarosan jelentkezünk!';if(!error)f.reset()}}
