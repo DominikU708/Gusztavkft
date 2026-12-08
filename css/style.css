@@ -72,3 +72,4 @@ main section h2::before{content:"";display:block;width:40px;height:4px;border-ra
 #menu a.on{color:var(--tx);background:var(--ln)}#menu a:last-child.on{color:#06110e;background:var(--ac)}
 .hero h1{background:linear-gradient(180deg,#fff,color-mix(in srgb,var(--tx) 70%,var(--ac)));-webkit-background-clip:text;background-clip:text;color:transparent}
 footer a{color:var(--mu)}footer a:hover{color:var(--ac)}
+.chk{display:flex;gap:.6rem;align-items:flex-start;font-size:.9rem;color:var(--mu)}.chk input{width:auto;margin-top:.3rem}
