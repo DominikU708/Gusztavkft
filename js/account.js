@@ -1,0 +1,14 @@
+import{sb,esc,$}from'./db.js';
+import{sfx}from'./sound.js';
+const ST={new:'Új',in_progress:'Folyamatban',done:'Kész',open:'Nyitott',answered:'Megválaszolva',closed:'Lezárva'};
+export async function openAccount(me,root){root.hidden=false;sfx('login');
+root.innerHTML=`<div class="adm" style="max-width:760px;margin:auto;padding:1.5rem 1rem 4rem"><div class="top"><h2>Szia, ${esc(me.full_name||me.email)}!</h2><div class="row" style="margin:0"><button class="btn ghost sm" id="aw">Weboldal</button><button class="btn red sm" id="ao">Kilépés</button></div></div><p class="lead">Itt csak a saját ajánlatkéréseidet és ticketjeidet látod.</p><h3>Ajánlatkéréseim</h3><div id="ai" class="list" style="margin-top:.8rem"></div><h3 style="margin-top:2rem">Ticketjeim</h3><div id="at" class="list" style="margin-top:.8rem"></div></div>`;
+const load=async()=>{const[{data:q=[]},{data:t=[]}]=await Promise.all([sb.from('inquiries_and_orders').select('*').order('id',{ascending:false}),sb.from('tickets').select('*').order('id',{ascending:false})]);
+$('#ai').innerHTML=q.length?q.map(r=>`<div class="card"><div class="row" style="margin:0;justify-content:space-between"><b>${r.kind==='order'?'Rendelés':'Kérdés'}</b><span class="pill on">${ST[r.status]||r.status}</span></div><p style="color:var(--tx)">${esc(r.message)}</p><small class="note">${new Date(r.created_at).toLocaleString('hu')}</small></div>`).join(''):'<p class="note">Még nem küldtél ajánlatkérést bejelentkezve.</p>';
+$('#at').innerHTML=t.length?t.map(r=>`<div class="item card"><div class="grow"><b>${esc(r.subject)}</b><span class="note">${new Date(r.created_at).toLocaleDateString('hu')}</span></div><span class="pill ${r.status==='open'?'on':''}">${ST[r.status]||r.status}</span><button class="btn sm" data-o="${r.id}">Megnyit</button></div>`).join(''):'<p class="note">Még nincs ticketed.</p>'};
+const conv=async id=>{const{data=[]}=await sb.from('ticket_messages').select('*').eq('ticket_id',id).order('id');
+$('#at').innerHTML=`<button class="btn ghost sm" id="ab">← Vissza</button><div class="card chatbox">${data.map(m=>`<div class="m ${m.sender==='visitor'?'v':''}"><small>${m.sender==='visitor'?'Te':'Munkatárs'}</small><br>${esc(m.body)}</div>`).join('')}<form class="form"><textarea name="b" rows="3" placeholder="Válasz…" required></textarea><button class="btn">Küldés</button></form></div>`;
+$('#ab').onclick=load;$('#at form').onsubmit=async e=>{e.preventDefault();const{error}=await sb.rpc('reply_own_ticket',{p_id:id,p_body:e.target.b.value});if(error)return sfx('err');sfx('ok');conv(id)}};
+root.onclick=async e=>{const b=e.target.closest('button');if(!b)return;sfx('tap');if(b.dataset.o)conv(b.dataset.o);
+if(b.id==='aw'){root.hidden=true;location.hash='top';location.reload()}if(b.id==='ao'){await sb.auth.signOut();location.hash='top';location.reload()}};
+load()}
