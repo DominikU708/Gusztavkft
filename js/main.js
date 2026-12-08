@@ -22,3 +22,7 @@ window.onhashchange=route;initForm();initChat();
 try{await loadPublic()}catch(e){console.error(e)}
 const s=await session().catch(()=>null);if(s)$('#navAuth').textContent='Admin ('+(s.profile.full_name||'én')+')';
 $('#loader').classList.add('off');route();
+const rm=matchMedia('(prefers-reduced-motion:reduce)').matches,io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.1});
+document.querySelectorAll('section h2,.steps li,#refList,#vidList,#doneList,#priceList,#promoList,.split,.legal').forEach(el=>{el.classList.add('rv');rm?el.classList.add('in'):io.observe(el)});
+const links=[...document.querySelectorAll('#menu a[href^="#"]')],spy=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('main section[id]').forEach(s=>spy.observe(s));

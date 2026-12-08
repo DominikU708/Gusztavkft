@@ -61,3 +61,14 @@ footer{text-align:center;color:var(--mu);padding:3rem 1rem 5rem;font-size:.9rem;
 .bdg{margin-left:.5rem;background:var(--ac2);color:#fff;border-radius:99px;padding:0 .5rem;font-size:.75rem;font-style:normal}
 .hp{position:absolute!important;left:-9999px;width:1px;height:1px}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+main section h2::before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--ac),var(--ac2));margin-bottom:.9rem}
+.trust{list-style:none;padding:0;margin:2rem 0 0;display:flex;gap:.6rem;flex-wrap:wrap}.trust li{font-size:.85rem;color:var(--mu);border:1px solid var(--ln);border-radius:99px;padding:.3rem .9rem}.trust li::before{content:"✓ ";color:var(--ac)}
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.1rem}
+.steps li{background:color-mix(in srgb,var(--sf) 80%,transparent);border:1px solid var(--ln);border-radius:var(--r);padding:1.5rem}.steps li p{color:var(--mu);margin:.5rem 0 0}
+.steps b{display:block;font:800 3.4rem/1 'Bricolage Grotesque',sans-serif;margin-bottom:.8rem;background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{position:absolute;top:10px;padding:.15rem .75rem;border-radius:99px;background:#000b;font-size:.75rem;font-weight:600;z-index:2;pointer-events:none}.tag.l{left:10px}.tag.r{right:10px}
+@media(hover:hover){.grid>.card{transition:transform .25s,border-color .25s}.grid>.card:hover{transform:translateY(-4px);border-color:#ffffff35}}
+.rv{opacity:0;transform:translateY(20px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+#menu a.on{color:var(--tx);background:var(--ln)}#menu a:last-child.on{color:#06110e;background:var(--ac)}
+.hero h1{background:linear-gradient(180deg,#fff,color-mix(in srgb,var(--tx) 70%,var(--ac)));-webkit-background-clip:text;background-clip:text;color:transparent}
+footer a{color:var(--mu)}footer a:hover{color:var(--ac)}

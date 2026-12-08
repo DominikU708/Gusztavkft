@@ -5,7 +5,7 @@ export async function loadPublic(){
 const[r,v,c,p,pr,s]=await Promise.all(['references','videos','completed_projects','pricing_items','promotions','site_settings'].map((t,i)=>{let q=sb.from(t).select('*');if(t==='pricing_items')q=q.order('sort');else if(t!=='site_settings')q=q.order('created_at',{ascending:false});return q.then(x=>x.data||[])}));
 const st=Object.fromEntries(s.map(x=>[x.key,x.value]));
 applyTheme(st.theme?.name);
-fill('#refList',r,x=>`<article class="card"><div class="ba"><img src="${esc(x.after_url)}" alt="Utána"><img class="top" src="${esc(x.before_url)}" alt="Előtte"><input type="range" min="0" max="100" value="50" aria-label="Előtte / utána"></div><h3>${esc(x.title)}</h3><p>${esc(x.description)}</p></article>`,'Hamarosan érkeznek a referenciák.');
+fill('#refList',r,x=>`<article class="card"><div class="ba"><img src="${esc(x.after_url)}" alt="Utána"><img class="top" src="${esc(x.before_url)}" alt="Előtte"><b class="tag l">Előtte</b><b class="tag r">Utána</b><input type="range" min="0" max="100" value="50" aria-label="Előtte / utána"></div><h3>${esc(x.title)}</h3><p>${esc(x.description)}</p></article>`,'Hamarosan érkeznek a referenciák.');
 document.querySelectorAll('.ba input').forEach(i=>i.oninput=()=>i.parentNode.querySelector('.top').style.clipPath=`inset(0 ${100-i.value}% 0 0)`);
 fill('#vidList',v,x=>`<article class="card"><video controls preload="metadata" src="${esc(x.url)}"></video><h3>${esc(x.title)}</h3><p>${esc(x.description)}</p></article>`,'Hamarosan érkeznek a videók.');
 fill('#doneList',c,x=>`<article class="card">${x.image_url?`<img src="${esc(x.image_url)}" alt="">`:''}<h3>${esc(x.room)}</h3><p class="note">${esc(x.pattern)}</p><p>${esc(x.description)}</p></article>`,'Az első projektek hamarosan.');
