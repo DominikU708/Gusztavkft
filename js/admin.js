@@ -1,6 +1,7 @@
 import{sb,esc,$,upload}from'./db.js';
 import{THEMES}from'./config.js';
 import{applyTheme}from'./theme.js';
+import{sfx,sndOn,sndToggle}from'./sound.js';
 const SECS={
 refs:{l:'🖼 Referenciák',t:'references',p:'content',img:'after_url',f:[['title','Cím'],['description','Leírás','area'],['before_url','Előtte kép','file'],['after_url','Utána kép','file']]},
 vids:{l:'🎬 Videók',t:'videos',p:'content',f:[['title','Cím'],['description','Leírás','area'],['url','Videó','file']]},
@@ -11,7 +12,10 @@ const PERMS={content:'Tartalom',promotions:'Akciók',themes:'Témák',tickets:'T
 const SW={default:['#35e0c2','#ff5c8a'],christmas:['#ef4b50','#f2c94c'],womensday:['#ff7ac8','#b78cff'],easter:['#b8e986','#ffd36e'],newyear:['#f5c542','#8ea2ff'],santa:['#ff4d4d','#ffffff']};
 const ST={new:'Új',in_progress:'Folyamatban',done:'Kész',open:'Nyitott',answered:'Megválaszolva',closed:'Lezárva'};
 let go;
-const toast=(m,bad)=>{const t=document.createElement('div');t.className='toast'+(bad?' bad':'');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)};
+const toast=(m,bad,quiet)=>{if(!quiet)sfx(bad?'err':'ok');const t=document.createElement('div');t.className='toast'+(bad?' bad':'');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2800)};
+const ask=msg=>new Promise(r=>{sfx('pop');const o=document.createElement('div');o.className='mdl';o.innerHTML=`<div class="box card" role="dialog" aria-modal="true"><h3>${esc(msg)}</h3><div class="row" style="margin:0"><button class="btn red" data-v="1">Igen, törlöm</button><button class="btn ghost" data-v="0">Mégse</button></div></div>`;document.body.append(o);
+const done=v=>{sfx('close');o.remove();document.removeEventListener('keydown',k);r(v)},k=e=>e.key==='Escape'&&done(false);document.addEventListener('keydown',k);
+o.onclick=e=>{if(e.target===o)return done(false);const b=e.target.closest('button');if(b)done(b.dataset.v==='1')};o.querySelector('.ghost').focus()});
 const field=([n,l,t],v)=>t==='area'?`<label>${l}<textarea name="${n}" rows="3">${esc(v)}</textarea></label>`:t==='file'?`<label>${l}${v?' (jelenlegi megmarad, ha nem választasz újat)':''}<input type="file" name="${n}" accept="${n.includes('url')&&l==='Videó'?'video/*':'image/*'}"></label>`:t==='check'?`<label><input type="checkbox" name="${n}" ${v?'checked':''} style="width:auto"> ${l}</label>`:`<label>${l}<input name="${n}" ${t==='num'?'type="number"':''} value="${esc(v)}"></label>`;
 async function formData(form,fields){const o={};for(const[n,,t]of fields){const el=form.elements[n];if(t==='file'){if(el.files[0])o[n]=await upload(el.files[0])}else if(t==='check')o[n]=el.checked;else if(t==='num')o[n]=+el.value||0;else o[n]=el.value}return o}
 async function crud(k,box,edit){const s=SECS[k],{data=[]}=await sb.from(s.t).select('*').order('id',{ascending:false}),cur=data.find(r=>r.id==edit)||{};
@@ -21,7 +25,7 @@ const cn=$('#cn',box);if(cn)cn.onclick=()=>crud(k,box);
 box.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.btn');b.disabled=true;b.textContent='Mentés…';
 try{const d=await formData(e.target,s.f),{error}=edit?await sb.from(s.t).update(d).eq('id',edit):await sb.from(s.t).insert(d);if(error)throw error;toast('Mentve');crud(k,box)}catch(x){toast(x.message,1);b.disabled=false;b.textContent='Mentés'}};
 box.onclick=async e=>{const b=e.target.closest('button'),d=b?.dataset;if(!d)return;if(d.e)return crud(k,box,d.e);
-if(d.d){if(!confirm('Biztosan törlöd?'))return;await sb.from(s.t).delete().eq('id',d.d)}
+if(d.d){if(!await ask('Biztosan törlöd ezt az elemet?'))return;await sb.from(s.t).delete().eq('id',d.d)}
 if(d.t)await sb.from(s.t).update({active:d.a!=='true'}).eq('id',d.t);if(d.d||d.t){toast('Kész');crud(k,box)}}}
 async function settings(box,key,fields){const{data}=await sb.from('site_settings').select('value').eq('key',key).maybeSingle(),v=data?.value||{};
 box.innerHTML=`<form class="form card" style="max-width:640px">${fields.map(f=>field(f,v[f[0]])).join('')}<button class="btn">Mentés</button></form>`;
@@ -31,7 +35,7 @@ box.innerHTML=`<p class="note">Kattints egy ünnepre, a főoldal azonnal átvál
 box.onclick=async e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;const{error}=await sb.from('site_settings').upsert({key:'theme',value:{name:k}});if(error)return toast(error.message,1);applyTheme(k);toast('Téma átváltva');themes(box)}}
 async function inquiries(box,f='all'){let{data=[]}=await sb.from('inquiries_and_orders').select('*').order('id',{ascending:false});if(f!=='all')data=data.filter(r=>r.status===f);
 box.innerHTML=`<div class="row" style="margin:0 0 1rem">${[['all','Mind'],['new','Új'],['in_progress','Folyamatban'],['done','Kész']].map(([k,l])=>`<button class="btn ${k===f?'':'ghost'} sm" data-f="${k}">${l}</button>`).join('')}</div><div class="list">${data.length?data.map(r=>`<div class="card"><div class="row" style="margin:0;justify-content:space-between"><b>${r.kind==='order'?'Rendelés':'Kérdés'} – ${esc(r.name)}</b><select data-s="${r.id}" style="width:auto">${Object.keys(ST).slice(0,3).map(s=>`<option value="${s}" ${s===r.status?'selected':''}>${ST[s]}</option>`).join('')}</select></div><p>${esc(r.contact)}${r.location?' · '+esc(r.location):''}${r.package?' · '+esc(r.package):''}</p><p style="color:var(--tx)">${esc(r.message)}</p><div class="row" style="margin:0;justify-content:space-between"><small class="note">${new Date(r.created_at).toLocaleString('hu')}</small><button class="btn red sm" data-x="${r.id}">Töröl</button></div></div>`).join(''):'<p class="note">Még nem érkezett ajánlatkérés.</p>'}</div>`;
-box.onclick=async e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.f)return inquiries(box,d.f);if(d.x&&confirm('Biztosan törlöd?')){await sb.from('inquiries_and_orders').delete().eq('id',d.x);toast('Törölve');inquiries(box,f)}};box.onchange=async e=>{if(e.target.dataset.s){await sb.from('inquiries_and_orders').update({status:e.target.value}).eq('id',e.target.dataset.s);toast('Frissítve')}}}
+box.onclick=async e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.f)return inquiries(box,d.f);if(d.x&&await ask('Biztosan törlöd az ajánlatkérést?')){await sb.from('inquiries_and_orders').delete().eq('id',d.x);toast('Törölve');inquiries(box,f)}};box.onchange=async e=>{if(e.target.dataset.s){await sb.from('inquiries_and_orders').update({status:e.target.value}).eq('id',e.target.dataset.s);toast('Frissítve')}}}
 async function tickets(box,id){if(id){const{data=[]}=await sb.from('ticket_messages').select('*').eq('ticket_id',id).order('id');
 box.innerHTML=`<button class="btn ghost sm" id="bk">← Ticketek</button><div class="card chatbox" style="max-width:640px;margin-top:1rem">${data.map(m=>`<div class="m ${m.sender==='staff'?'v':''}"><small>${{staff:'Te',visitor:'Vendég',bot:'Bot'}[m.sender]}</small><br>${esc(m.body)}</div>`).join('')}<form class="form"><textarea name="b" rows="3" placeholder="Válasz…" required></textarea><div class="row" style="margin:0"><button class="btn">Válasz mentése</button><button type="button" class="btn ghost" id="cls">Lezárás</button></div></form></div>`;
 $('#bk',box).onclick=()=>tickets(box);$('#cls',box).onclick=async()=>{await sb.from('tickets').update({status:'closed'}).eq('id',id);toast('Lezárva');tickets(box)};box.querySelector('form').onsubmit=async e=>{e.preventDefault();await sb.from('ticket_messages').insert({ticket_id:id,sender:'staff',body:e.target.b.value});await sb.from('tickets').update({status:'answered'}).eq('id',id);toast('Válasz mentve');tickets(box,id)};return}
@@ -43,15 +47,30 @@ box.innerHTML=`<p class="note">Az új munkatárs először regisztrál az oldalo
 box.onchange=async e=>{const d=e.target.dataset;if(d.r)await sb.from('profiles').update({role:e.target.value}).eq('id',d.r);if(d.p)await(e.target.checked?sb.from('permissions').insert({user_id:d.u,permission:d.p}):sb.from('permissions').delete().eq('user_id',d.u).eq('permission',d.p));toast('Mentve')}}
 async function home(box){const c=async(t,q)=>{let r=sb.from(t).select('*',{count:'exact',head:true});if(q)r=q(r);return(await r).count||0};
 const n=await Promise.all([c('inquiries_and_orders',r=>r.eq('status','new')),c('tickets',r=>r.eq('status','open')),c('promotions',r=>r.eq('active',true)),c('references')]);
-box.innerHTML=`<div class="stats">${[['Új ajánlatkérés','inq'],['Nyitott ticket','tick'],['Aktív akció','promo'],['Referencia','refs']].map(([l,k],i)=>`<button class="stat card" data-k="${k}"><b>${n[i]}</b><span>${l}</span></button>`).join('')}</div>`;
+box.innerHTML=`<p class="lead">Szia, ${esc(U.full_name||U.email)}! Ez a mai helyzet:</p><div class="stats">${[['Új ajánlatkérés','inq'],['Nyitott ticket','tick'],['Aktív akció','promo'],['Referencia','refs']].map(([l,k],i)=>`<button class="stat card" data-k="${k}"><b>${n[i]}</b><span>${l}</span></button>`).join('')}</div>`;
 box.onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k)go(k)}}
 const BIZ=[['name','Név'],['seat','Székhely'],['tax','Adószám'],['reg','Nyilvántartási / cégjegyzékszám'],['activity','Tevékenységi kör'],['phone','Telefon'],['email','E-mail'],['links','Garancia / tájékoztató linkek']];
 const TABS={home:['📊 Áttekintés',null,home],...Object.fromEntries(Object.entries(SECS).map(([k,s])=>[k,[s.l,s.p,b=>crud(k,b)]])),
 hours:['🕐 Nyitvatartás','content',b=>settings(b,'hours',[['text','Nyitvatartás','area']])],biz:['🏢 Hivatalos adatok','content',b=>settings(b,'business',BIZ)],
 theme:['🎨 Ünnepi téma','themes',themes],inq:['📩 Ajánlatkérések','inquiries',inquiries],tick:['💬 Ticketek','tickets',tickets],users:['👥 Felhasználók','users',users]};
-export async function openAdmin(me,perms,root){const can=p=>!p||['owner','admin'].includes(me.role)||perms.includes(p),tabs=Object.entries(TABS).filter(([,t])=>can(t[1]));root.hidden=false;
-root.innerHTML=`<div class="adm lay"><aside class="side"><h3>Admin</h3><small class="note" style="padding:0 .8rem 1rem">${esc(me.full_name||me.email)}</small>${tabs.map(([k,t])=>`<button data-k="${k}">${t[0]}</button>`).join('')}<span class="sp"></span><button id="home">🌐 Weboldal</button><button id="out">⎋ Kilépés</button></aside><main class="main"><h2 id="title"></h2><div id="pane"></div></main></div>`;
-go=k=>{root.querySelectorAll('.side [data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===k));$('#title').textContent=TABS[k][0].slice(2);TABS[k][2]($('#pane'))};
+const GR=[['',['home']],['Tartalom',['refs','vids','done','price','promo']],['Beérkezők',['inq','tick']],['Beállítások',['hours','biz','theme','users']]];
+let U;
+const badges=async root=>{root.querySelectorAll('.bdg').forEach(b=>b.remove());for(const[k,t,c]of[['inq','inquiries_and_orders','new'],['tick','tickets','open']]){const{count}=await sb.from(t).select('*',{count:'exact',head:true}).eq('status',c),b=root.querySelector(`.side [data-k="${k}"]`);if(count&&b)b.insertAdjacentHTML('beforeend',`<em class="bdg">${count}</em>`)}};
+export async function openAdmin(me,perms,root){U=me;const can=p=>!p||['owner','admin'].includes(me.role)||perms.includes(p),ok=k=>can(TABS[k][1]);root.hidden=false;
+const name=me.full_name||me.email,ini=name.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+root.innerHTML=`<div class="adm lay"><aside class="side"><h3>Admin</h3>${GR.map(([l,ks])=>{const v=ks.filter(ok);return v.length?(l?`<small class="grp">${l}</small>`:'')+v.map(k=>`<button data-k="${k}">${TABS[k][0]}</button>`).join(''):''}).join('')}</aside>
+<main class="main"><div class="top"><h2 id="title"></h2><div class="um"><button class="chip" id="uc" aria-haspopup="menu" aria-expanded="false"><span class="av">${esc(ini)}</span><span class="nm">${esc(name)}</span></button>
+<div class="pop" id="pop" role="menu" hidden><div class="who"><b>${esc(name)}</b><small>${esc(me.email)} · ${me.role}</small></div><button data-a="snd">🔊 Hangok: ${sndOn()?'be':'ki'}</button><button data-a="web">🌐 Weboldal megnyitása</button><button data-a="out" class="dng">⎋ Kilépés</button></div></div></div><div id="pane"></div></main></div>`;
+const pane=$('#pane'),pop=$('#pop'),uc=$('#uc');
+go=k=>{root.querySelectorAll('.side [data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===k));$('#title').textContent=TABS[k][0].slice(2);pane.classList.remove('fx');void pane.offsetWidth;pane.classList.add('fx');TABS[k][2](pane)};
+const shut=()=>{if(pop.hidden)return;pop.hidden=true;uc.setAttribute('aria-expanded','false');sfx('close')};
+uc.onclick=e=>{e.stopPropagation();if(pop.hidden){pop.hidden=false;uc.setAttribute('aria-expanded','true');sfx('pop')}else shut()};
+root.addEventListener('click',e=>{if(!e.target.closest('.um'))shut();if(e.target.closest('button')&&!e.target.closest('.mdl'))sfx('tap')});
+document.addEventListener('keydown',e=>e.key==='Escape'&&shut());
+pop.onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(a==='snd'){e.target.closest('button').textContent='🔊 Hangok: '+(sndToggle()?'be':'ki')}
+if(a==='web'){root.hidden=true;location.hash='top';location.reload()}if(a==='out'){await sb.auth.signOut();location.hash='top';location.reload()}};
 root.querySelector('.side').onclick=e=>e.target.dataset.k&&go(e.target.dataset.k);
-$('#home').onclick=()=>{root.hidden=true;location.hash='top';location.reload()};$('#out').onclick=async()=>{await sb.auth.signOut();location.hash='top';location.reload()};go('home');
-for(const[k,t,c]of[['inq','inquiries_and_orders','new'],['tick','tickets','open']]){const{count}=await sb.from(t).select('*',{count:'exact',head:true}).eq('status',c),b=root.querySelector(`.side [data-k="${k}"]`);if(count&&b)b.insertAdjacentHTML('beforeend',`<em class="bdg">${count}</em>`)}}
+sfx('login');go('home');badges(root);
+if(can('tickets')||can('inquiries'))sb.channel('adm-'+me.id)
+.on('postgres_changes',{event:'INSERT',schema:'public',table:'ticket_messages'},p=>{if(p.new.sender==='visitor'){sfx('notify');toast('Új üzenet érkezett a chatből',0,1);badges(root)}})
+.on('postgres_changes',{event:'INSERT',schema:'public',table:'inquiries_and_orders'},()=>{sfx('notify');toast('Új ajánlatkérés érkezett',0,1);badges(root)}).subscribe()}
