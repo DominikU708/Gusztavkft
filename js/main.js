@@ -3,7 +3,8 @@ import{loadPublic,initForm}from'./public.js';
 import{initChat}from'./chat.js';
 import{openAdmin}from'./admin.js';
 import{openAccount}from'./account.js';
-const enter=(s,root)=>s.profile.role==='customer'?openAccount(s.profile,root):openAdmin(s.profile,s.perms,root);
+const isStaff=s=>['owner','admin'].includes(s.profile.role)||s.perms.length>0;
+const enter=(s,root)=>isStaff(s)?openAdmin(s.profile,s.perms,root):openAccount(s.profile,root);
 async function session(){const{data:{session}}=await sb.auth.getSession();if(!session)return null;
 const{data:profile}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
 const{data:p=[]}=await sb.from('permissions').select('permission').eq('user_id',session.user.id);return profile?{profile,perms:p.map(x=>x.permission)}:null}
@@ -22,7 +23,7 @@ document.addEventListener('click',e=>{const i=e.target.closest('#doneList img');
 $('#burger').onclick=()=>$('#menu').classList.toggle('open');$('#menu').onclick=()=>$('#menu').classList.remove('open');
 window.onhashchange=route;initForm();initChat();
 try{await loadPublic()}catch(e){console.error(e)}
-const s=await session().catch(()=>null);if(s)$('#navAuth').textContent=(s.profile.role==='customer'?'Fiókom':'Admin')+' ('+(s.profile.full_name||'én')+')';
+const s=await session().catch(()=>null);if(s)$('#navAuth').textContent=(isStaff(s)?'Admin':'Fiókom')+' ('+(s.profile.full_name||'én')+')';
 $('#loader').classList.add('off');route();
 const rm=matchMedia('(prefers-reduced-motion:reduce)').matches,io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.1});
 document.querySelectorAll('section h2,.steps li,#refList,#vidList,#doneList,#priceList,#promoList,.split,.legal').forEach(el=>{el.classList.add('rv');rm?el.classList.add('in'):io.observe(el)});
